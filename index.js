@@ -124,6 +124,7 @@ let productRemarks = new Map([
     ['690515656681', { firstOrder: '', remarks: '提醒工厂不要发错尺寸'}],
     ['628212539295', { firstOrder: 'J_26368495', remarks: '用合适的箱包装，放在最上面'}],
     ['643145050681', { firstOrder: '', remarks: '到货全部拍照留底'}],
+    ['893805303812', { firstOrder: '', remarks: '客户要买的是没隔板的'}],
 ]);
 
 const 店铺黑名单 = [
