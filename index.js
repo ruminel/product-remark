@@ -1,5 +1,5 @@
 let productRemarks = new Map([
-    ['1079989096355', { firstOrder: '', remarks: '棋盘和象棋组合', updatedAt:'2026-12-10' }],
+    ['1079989096355', { firstOrder: '', remarks: '每张折叠好独立装袋发货', updatedAt:'2026-12-10' }],
     ['639011027851', { firstOrder: 'F_74170807', remarks: '棋盘和象棋组合' }],
     ['661701782313', { firstOrder: 'F_21544661', remarks: '盒子易碎，让商家包装好些' }],
     ['714593945229', { firstOrder: 'S_31207270', remarks: '需要留意价格' }],
