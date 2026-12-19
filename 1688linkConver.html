@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1688リンク変換ツール | モバイル→デスクトップ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f8f9fc 0%, #eef2f7 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 780px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            padding: 36px 40px;
+            transition: all 0.2s ease;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #1a2639;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        h1 span {
+            background: #ff6b35;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 30px;
+            letter-spacing: 0.3px;
+        }
+        .subhead {
+            color: #54657e;
+            font-size: 0.98rem;
+            margin-bottom: 28px;
+            border-left: 4px solid #ff6b35;
+            padding-left: 16px;
+            line-height: 1.5;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        label {
+            font-weight: 500;
+            color: #1e2b3c;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        label i {
+            font-style: normal;
+            background: #d9e2ef;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.75rem;
+            color: #334e68;
+        }
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 18px 20px;
+            border: 1.5px solid #cfddee;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: vertical;
+            background: white;
+            color: #152231;
+            transition: 0.15s;
+            font-family: 'SF Mono', 'Menlo', monospace;
+            letter-spacing: 0.2px;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #ff6b35;
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.15);
+        }
+        textarea::placeholder {
+            color: #99aec6;
+            font-family: system-ui, sans-serif;
+            font-weight: 400;
+        }
+        .button-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        button {
+            border: none;
+            cursor: pointer;
+            font-weight: 550;
+            font-size: 1rem;
+            padding: 14px 26px;
+            border-radius: 60px;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: white;
+            color: #253746;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03), 0 0 0 1px #d0ddeb;
+            flex: 1 1 auto;
+        }
+        button.primary {
+            background: #ff6b35;
+            color: white;
+            box-shadow: 0 8px 20px -6px rgba(255, 107, 53, 0.45), 0 0 0 1px #ff6b35;
+        }
+        button.primary:hover {
+            background: #f05a22;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px -8px rgba(240, 90, 34, 0.55), 0 0 0 1px #f05a22;
+        }
+        button.secondary:hover {
+            background: #f5f9ff;
+            border-color: #b6cae0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03), 0 0 0 1px #b6cae0;
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 28px;
+            margin-bottom: 12px;
+        }
+        .result-header h2 {
+            font-size: 1.2rem;
+            font-weight: 580;
+            color: #132433;
+        }
+        .copy-btn {
+            background: transparent;
+            box-shadow: none;
+            padding: 8px 18px;
+            font-size: 0.88rem;
+            color: #435e78;
+            border: 1px solid #cbdae9;
+            border-radius: 40px;
+            flex: 0 0 auto;
+        }
+        .copy-btn:hover {
+            background: #eaf1fa;
+            border-color: #acc3da;
+        }
+        .output-area {
+            background: #ffffffd9;
+            border: 1.5px dashed #bfd2e6;
+            border-radius: 20px;
+            padding: 20px;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'SF Mono', 'Menlo', monospace;
+            font-size: 0.92rem;
+            line-height: 1.7;
+            color: #17334d;
+            word-break: break-all;
+            white-space: pre-wrap;
+            transition: 0.1s;
+        }
+        .output-area.empty-state {
+            color: #849ab3;
+            font-style: italic;
+            font-family: system-ui, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+        .footer-note {
+            margin-top: 24px;
+            font-size: 0.82rem;
+            color: #758ea8;
+            text-align: center;
+            border-top: 1px solid #d9e6f2;
+            padding-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .footer-note code {
+            background: #e5edf7;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            color: #25415b;
+        }
+        .error-message {
+            color: #c44536;
+            font-size: 0.86rem;
+            margin-top: 8px;
+            background: #fff0ed;
+            padding: 8px 16px;
+            border-radius: 30px;
+            display: none;
+        }
+        @media (max-width: 560px) {
+            .container {
+                padding: 26px 20px;
+                border-radius: 24px;
+            }
+            h1 {
+                font-size: 1.6rem;
+                flex-wrap: wrap;
+            }
+            .button-row button {
+                padding: 13px 18px;
+                font-size: 0.94rem;
+            }
+            textarea {
+                height: 140px;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>
+        🔗 1688リンク変換
+        <span>モバイル → デスクトップ</span>
+    </h1>
+    <div class="subhead">
+        非PC版の1688商品URLを貼り付けてください。<br>
+        標準的なデスクトップ用URLに一括変換します。
+    </div>
+
+    <!-- 入力エリア -->
+    <div class="input-group">
+        <label>
+            📋 変換するリンクを入力
+            <i>1行に1つ</i>
+        </label>
+        <textarea id="inputLinks" placeholder="例:
+http://detail.m.1688.com/page/index.htm?offerId=670388160414
+http://detail.m.1688.com/page/index.htm?offerId=723072100906
+https://m.1688.com/offer/618340632713.html"></textarea>
+        <div id="errorMsg" class="error-message"></div>
+    </div>
+
+    <!-- ボタン -->
+    <div class="button-row">
+        <button class="primary" id="convertBtn">✨ 変換する</button>
+        <button class="secondary" id="clearBtn">🗑️ クリア</button>
+    </div>
+
+    <!-- 結果表示 -->
+    <div class="result-header">
+        <h2>📎 変換結果</h2>
+        <button class="copy-btn" id="copyBtn">📋 コピー</button>
+    </div>
+    <div id="outputArea" class="output-area empty-state">
+        ここに変換されたリンクが表示されます
+    </div>
+
+    <div class="footer-note">
+        <span>対応形式: <code>detail.m.1688.com</code> / <code>m.1688.com</code></span>
+        <span>出力: <code>detail.1688.com/offer/…html</code></span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const inputEl = document.getElementById('inputLinks');
+        const outputEl = document.getElementById('outputArea');
+        const convertBtn = document.getElementById('convertBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // 出力エリアの状態管理
+        function setOutputContent(text) {
+            if (!text || text.trim() === '') {
+                outputEl.textContent = 'ここに変換されたリンクが表示されます';
+                outputEl.classList.add('empty-state');
+            } else {
+                outputEl.textContent = text;
+                outputEl.classList.remove('empty-state');
+            }
+        }
+
+        // エラーメッセージ表示
+        function showError(message) {
+            errorMsg.textContent = message;
+            errorMsg.style.display = 'block';
+            setTimeout(() => {
+                errorMsg.style.display = 'none';
+            }, 3500);
+        }
+
+        // クリア
+        function clearAll() {
+            inputEl.value = '';
+            setOutputContent('');
+            errorMsg.style.display = 'none';
+            inputEl.focus();
+        }
+
+        // コア変換ロジック: 与えられたURL文字列からofferIdを抽出し、標準URLを返す。失敗時はnull
+        function convertSingleUrl(rawUrl) {
+            let url = rawUrl.trim();
+            if (!url) return null;
+
+            // もしプロトコルがない場合は補完 (http:// または https://)
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            let offerId = null;
+
+            // パターン1: detail.m.1688.com/page/index.htm?offerId=123456789  (または &offerId= )
+            // パターン2: m.1688.com/offer/123456789.html
+            // パターン3: m.1688.com/page/index.htm?offerId=xxx なども考慮
+            try {
+                // まずURLオブジェクトで解析 (より確実)
+                const parsedUrl = new URL(url);
+                const hostname = parsedUrl.hostname.toLowerCase();
+                const pathname = parsedUrl.pathname;
+                const searchParams = parsedUrl.searchParams;
+
+                // ケースA: ホストが detail.m.1688.com または m.1688.com 系
+                if (hostname.includes('1688.com')) {
+                    // 優先1: クエリパラメータ offerId があるか
+                    if (searchParams.has('offerId')) {
+                        const paramValue = searchParams.get('offerId');
+                        if (paramValue && /^\d+$/.test(paramValue.trim())) {
+                            offerId = paramValue.trim();
+                        }
+                    }
+                    // 優先2: パスが /offer/数字.html の形式
+                    if (!offerId) {
+                        const offerMatch = pathname.match(/\/offer\/(\d+)\.html/i);
+                        if (offerMatch && offerMatch[1]) {
+                            offerId = offerMatch[1];
+                        }
+                    }
+                    // 優先3: パスに数字が含まれる別パターン (例: /page/index.htm?offerId= は既に上で処理済み)
+                    // 追加のフォールバック: クエリ全体から offerId=数字 を探す
+                    if (!offerId) {
+                        const fullQuery = parsedUrl.search;
+                        const queryMatch = fullQuery.match(/[?&]offerId=(\d+)/i);
+                        if (queryMatch && queryMatch[1]) {
+                            offerId = queryMatch[1];
+                        }
+                    }
+                }
+            } catch (e) {
+                // URLコンストラクタが失敗した場合、正規表現で抽出
+                // フォールバック: 文字列から offerId=数字 を抽出
+                const fallbackMatch = url.match(/[?&]offerId=(\d+)/i);
+                if (fallbackMatch && fallbackMatch[1]) {
+                    offerId = fallbackMatch[1];
+                } else {
+                    // さらに /offer/数字.html を試す
+                    const pathMatch = url.match(/\/offer\/(\d+)\.html/i);
+                    if (pathMatch && pathMatch[1]) {
+                        offerId = pathMatch[1];
+                    }
+                }
+            }
+
+            // 最終チェック: offerIdが数字のみで構成されているか
+            if (offerId && /^\d+$/.test(offerId)) {
+                return `https://detail.1688.com/offer/${offerId}.html`;
+            }
+            return null; // 変換不可
+        }
+
+        // メイン変換処理
+        function convertAll() {
+            const rawText = inputEl.value;
+            if (!rawText.trim()) {
+                showError('リンクを入力してください。');
+                setOutputContent('');
+                return;
+            }
+
+            // 行分割 (空行無視)
+            const lines = rawText.split(/\r?\n/).filter(line => line.trim() !== '');
+            if (lines.length === 0) {
+                showError('有効なリンクが見つかりません。');
+                setOutputContent('');
+                return;
+            }
+
+            const convertedList = [];
+            let failedCount = 0;
+
+            for (const line of lines) {
+                const converted = convertSingleUrl(line);
+                if (converted) {
+                    convertedList.push(converted);
+                } else {
+                    failedCount++;
+                }
+            }
+
+            if (convertedList.length === 0) {
+                setOutputContent('');
+                showError('変換できるリンクがありませんでした。形式を確認してください。');
+                return;
+            }
+
+            // 結果を結合して表示
+            const resultText = convertedList.join('\n');
+            setOutputContent(resultText);
+
+            // 一部失敗があれば通知
+            if (failedCount > 0) {
+                showError(`${failedCount}件のリンクを変換できませんでした（形式が異なる可能性があります）。`);
+            } else {
+                // 成功時はエラーを消す
+                errorMsg.style.display = 'none';
+            }
+        }
+
+        // クリップボードへコピー
+        async function copyResult() {
+            const text = outputEl.textContent;
+            if (!text || text.trim() === '' || outputEl.classList.contains('empty-state')) {
+                showError('コピーする内容がありません。');
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(text);
+                // 一時的なフィードバック
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✅ コピーしました';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 1200);
+            } catch (err) {
+                // フォールバック (古いブラウザ)
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    copyBtn.textContent = '✅ コピーしました';
+                    setTimeout(() => {
+                        copyBtn.textContent = '📋 コピー';
+                    }, 1200);
+                } catch (e) {
+                    showError('コピーに失敗しました。手動で選択してください。');
+                }
+            }
+        }
+
+        // イベントリスナー登録
+        convertBtn.addEventListener('click', convertAll);
+        clearBtn.addEventListener('click', clearAll);
+        copyBtn.addEventListener('click', copyResult);
+
+        // テキストエリアでEnter+Ctrlのショートカット (任意)
+        inputEl.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                convertAll();
+            }
+        });
+
+        // 初期フォーカス
+        window.addEventListener('load', () => {
+            inputEl.focus();
+        });
+    })();
+</script>
+</body>
+</html>
