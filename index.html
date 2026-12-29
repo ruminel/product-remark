@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食品届 回信文生成ツール</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --line:#e2e5ea; --text:#252a31; --muted:#7a838f;
+    --accent:#2f6fd0; --accent-weak:#eaf1fd; --warn:#b45309; --warn-bg:#fff4e0;
+    --ok:#1a7f4b; --err:#b42318;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Meiryo","Yu Gothic","Hiragino Kaku Gothic ProN","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.6}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 20px 60px}
+  header h1{font-size:19px;margin:0 0 4px;font-weight:600}
+  header p{margin:0 0 20px;color:var(--muted);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:14px}
+  .card h2{font-size:14px;margin:0 0 14px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .num{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--accent-weak);color:var(--accent);
+    align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .drop{border:1px dashed #c7cfd9;border-radius:6px;padding:16px;text-align:center;color:var(--muted);
+    background:#fafbfc;cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-weak);color:var(--accent)}
+  .drop b{color:var(--accent);font-weight:600}
+  .drop small{display:block;margin-top:3px;font-size:12px}
+  input[type=file]{display:none}
+  .status{margin-top:10px;font-size:13px;min-height:20px;color:var(--muted)}
+  .status.ok{color:var(--ok)} .status.err{color:var(--err)}
+  .manual{margin-top:14px;max-width:340px}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  label .jp{color:var(--text);font-weight:600;margin-right:6px}
+  .tag{font-size:10px;padding:1px 5px;border-radius:3px;background:#eef0f3;color:#6b7480;margin-left:5px;vertical-align:1px}
+  .tag.man{background:#fdeee3;color:#b45309}
+  input.txt,textarea{width:100%;border:1px solid var(--line);border-radius:5px;padding:8px 10px;
+    font:inherit;color:var(--text);background:#fff;outline:none}
+  input.txt:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak)}
+  input.txt.empty{border-color:#e0a458;background:var(--warn-bg);box-shadow:0 0 0 2px #fff0d2}
+  .order-input{font-size:16px;font-weight:600;padding:9px 11px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .ref{display:none;font-size:11px;color:var(--warn);margin-top:4px}
+  button.mini{font-size:11px;padding:1px 7px;border-radius:3px;margin-left:4px}
+  .hint{font-size:12px;color:var(--muted);margin:12px 0 0}
+  .warn{margin-top:12px;padding:8px 10px;border-radius:5px;background:var(--warn-bg);color:var(--warn);font-size:12px;display:none}
+  .warn.show{display:block}
+  .out-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .out-head h2{margin:0}
+  .actions{display:flex;gap:8px;align-items:center}
+  button{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:5px;padding:8px 14px;
+    font:inherit;cursor:pointer;white-space:nowrap}
+  button:hover{background:#f2f5f9}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{background:#2860b8}
+  textarea#output{min-height:440px;resize:vertical;font-family:"Meiryo","Yu Gothic",Consolas,monospace;
+    font-size:13px;line-height:1.75;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+  .toast{display:inline-block;color:var(--ok);font-weight:600;opacity:0;transition:.2s}
+  .toast.show{opacity:1}
+  details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 16px}
+  summary{cursor:pointer;font-size:13px;color:var(--muted)}
+  details pre{font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:#5a6470;
+    max-height:300px;overflow:auto;margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>食品届 回信文生成ツール</h1>
+    <p>选择「輸入貨物情報照会情報（概要情報）」PDF → 抽出项目 → 生成回信文 → 复制到剪贴板。每次选择新 PDF 都会清空全部输入，不保留上次内容。</p>
+  </header>
+
+  <section class="card">
+    <h2><span class="num">1</span>PDF 文件</h2>
+    <div class="drop" id="drop">
+      <div><b>点击选择 PDF</b> 或把文件拖到这里</div>
+      <small>文件不会上传到任何服务器</small>
+    </div>
+    <input type="file" id="file" accept=".pdf,application/pdf">
+    <div class="status" id="status">尚未选择文件</div>
+
+    <div class="manual">
+      <label for="f_order"><span class="jp">発注書番号</span>操作员手动输入<span class="tag man">必须</span></label>
+      <input class="txt order-input empty" id="f_order" type="text" placeholder="例：13" autocomplete="off">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>抽出项目（可直接修改）</h2>
+    <div class="grid" id="grid"></div>
+    <div class="warn" id="warn"></div>
+    <p class="hint">
+      問い合わせ番号取「ＡＷＢ番号＊」去掉空格/连字符；保管倉庫・コード取「蔵置場所」。
+      三个年月日只在 PDF 中找到对应日期时才填入，找不到一律留空并高亮，请操作员核对后填写。
+    </p>
+  </section>
+
+  <section class="card">
+    <div class="out-head">
+      <h2><span class="num">3</span>生成结果</h2>
+      <div class="actions">
+        <button id="regen" title="放弃文本框里的手工修改，按上方项目重新生成">按项目重新生成</button>
+        <button class="primary" id="copy">复制到剪贴板</button>
+      </div>
+    </div>
+    <textarea id="output" spellcheck="false" wrap="off"></textarea>
+    <div class="foot">
+      <span>文本框内容可直接改，复制时以文本框当前内容为准 ・ Ctrl+Enter 复制</span>
+      <span class="toast" id="toast">已复制</span>
+    </div>
+  </section>
+
+  <details>
+    <summary>PDF 抽出原始文本（核对用）</summary>
+    <pre id="raw">（选择 PDF 后显示）</pre>
+  </details>
+</div>
+
+<script src="pdf.min.js"></script>
+<script src="parser.js"></script>
+<script>
+(function(){
+  'use strict';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
+  var P = window.PdfFieldParser;
+
+  // 字段定义：key / 日文名 / PDF 来源说明
+  var FIELDS = [
+    {k:'inquiry',       jp:'問い合わせ番号',                   cn:'ＡＷＢ番号＊'},
+    {k:'warehouse',     jp:'保管倉庫・コード',                 cn:'蔵置場所 / 現在蔵置場所'},
+    {k:'marks',         jp:'貨物の記号及び番号',               cn:'ＡＷＢ番号＊'},
+    {k:'loadPort',      jp:'積込港・コード',                   cn:'積込港'},
+    {k:'dischargePort', jp:'積卸港・コード',                   cn:'仕向地'},
+    {k:'vessel',        jp:'船舶又は航空機の名称又は便名',     cn:'到着便名'},
+    {k:'loadDate',      jp:'積　込　年　月　日',               cn:'積込年月日 / 積込日時 等', ref:true},
+    {k:'arrivalDate',   jp:'到　着　年　月　日',               cn:'到着日時 / 到着年月日'},
+    {k:'storageDate',   jp:'搬　入　年　月　日',               cn:'空港蔵置場搬入日時 等'},
+    {k:'grossWeight',   jp:'貨物総重量（グロスウエイト）',     cn:'総重量，单位 kg 自动补'}
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var grid = $('grid'), statusEl = $('status'), out = $('output');
+  var inputs = {}, current = {}, manualEdit = false;
+  var MON = {JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
+
+  // 构建字段表单
+  FIELDS.forEach(function(f){
+    var d = document.createElement('div');
+    d.innerHTML = '<label for="f_'+f.k+'"><span class="jp">'+f.jp+'</span>'+f.cn+
+                  '<span class="tag">PDF</span></label>'+
+                  '<input class="txt" id="f_'+f.k+'" type="text" autocomplete="off">'+
+                  (f.ref ? '<div class="ref" id="ref_'+f.k+'"></div>' : '');
+    grid.appendChild(d);
+    inputs[f.k] = d.querySelector('input');
+    inputs[f.k].addEventListener('input', function(){
+      current[f.k] = this.value;
+      manualEdit = false;
+      render();
+    });
+  });
+  inputs.order = $('f_order');
+  inputs.order.addEventListener('input', function(){
+    current.order = this.value;
+    manualEdit = false;
+    render();
+  });
+
+  function setStatus(msg, cls){ statusEl.textContent = msg; statusEl.className = 'status' + (cls ? ' '+cls : ''); }
+  function flightToYMD(token, year){
+    var m = /^(\d{2})([A-Z]{3})$/.exec(token || '');
+    return (m && MON[m[2]] && /^\d{4}$/.test(year || '')) ? year + '/' + MON[m[2]] + '/' + m[1] : '';
+  }
+
+  // 積込年月日 没取到时，只显示到着便名里的日期作参考，由操作员点一下才填入（不是默认值）
+  function updateRefHint(){
+    var el = $('ref_loadDate');
+    var ymd = flightToYMD(current.flightDate, (current.arrivalDate || '').slice(0,4));
+    if(!String(current.loadDate || '').trim() && ymd){
+      el.innerHTML = 'PDF 中未找到積込年月日。到着便名含 <b>' + current.flightDate +
+                     '</b>，核对后可填入 ' + ymd + '<button class="mini" id="fillLoadDate">填入</button>';
+      el.style.display = 'block';
+      $('fillLoadDate').onclick = function(){
+        inputs.loadDate.value = ymd;
+        inputs.loadDate.dispatchEvent(new Event('input', {bubbles:true}));
+      };
+    } else { el.innerHTML = ''; el.style.display = 'none'; }
+  }
+
+  function render(){
+    P.FIELD_KEYS.forEach(function(k){
+      if(inputs[k]) inputs[k].classList.toggle('empty', !String(current[k] || '').trim());
+    });
+    var missing = FIELDS.filter(function(f){ return !String(current[f.k]||'').trim(); })
+                        .map(function(f){ return f.jp; });
+    if(!String(current.order||'').trim()) missing.unshift('発注書番号');
+    var w = $('warn');
+    if(missing.length){
+      w.textContent = '⚠ 以下项目未取得，请手动填写并核对：' + missing.join('、');
+      w.classList.add('show');
+    } else { w.textContent = ''; w.classList.remove('show'); }
+    updateRefHint();
+    if(!manualEdit) out.value = P.buildReply(current);
+  }
+
+  function fillFields(f, fileName){
+    // 一次性：全部字段以本次 PDF 为准，不继承任何上次的值
+    current = Object.assign({}, f);
+    // 兜底：文件名开头通常就是問い合わせ番号
+    if(!current.inquiry){
+      var m = (fileName||'').match(/^(\d{9,15})/);
+      if(m) current.inquiry = m[1];
+    }
+    if(!current.marks && current.inquiry){
+      current.marks = current.inquiry.slice(0,3) + ' - ' + current.inquiry.slice(3);
+    }
+    FIELDS.concat([{k:'order'}]).forEach(function(x){
+      if(inputs[x.k]) inputs[x.k].value = current[x.k] || '';
+    });
+    manualEdit = false;
+    render();
+  }
+
+  async function handleFile(file){
+    if(!file) return;
+    if(!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf'){
+      setStatus('请选择 PDF 文件', 'err'); return;
+    }
+    setStatus('正在读取：' + file.name + ' …');
+    $('raw').textContent = '';
+    try{
+      var buf = await file.arrayBuffer();
+      var doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      var tcs = [];
+      for(var n=1; n<=doc.numPages; n++){
+        tcs.push(await (await doc.getPage(n)).getTextContent());
+      }
+      var lines = [];
+      tcs.forEach(function(tc){ lines = lines.concat(P.reconstructLines(tc)); });
+      var res = P.parseText(lines.join('\n'));
+      $('raw').textContent = lines.join('\n');
+      if(!res.marks && !res.arrivalDate){
+        setStatus('已读取，但没识别出预期的表格项目（可能是不同格式的 PDF）。可在下方手动填写，或查看「抽出原始文本」。', 'err');
+      } else {
+        setStatus('读取完成：' + file.name + '（' + doc.numPages + ' 页）', 'ok');
+      }
+      fillFields(res, file.name);
+      inputs.order.focus();
+      await doc.destroy();
+    }catch(e){
+      setStatus('PDF 读取失败：' + (e && e.message ? e.message : e), 'err');
+    }
+  }
+
+  $('drop').addEventListener('click', function(){ $('file').click(); });
+  $('file').addEventListener('change', function(){ handleFile(this.files[0]); this.value=''; });
+  ['dragenter','dragover'].forEach(function(ev){
+    $('drop').addEventListener(ev, function(e){ e.preventDefault(); this.classList.add('over'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    $('drop').addEventListener(ev, function(e){ e.preventDefault(); this.classList.remove('over'); });
+  });
+  $('drop').addEventListener('drop', function(e){ handleFile(e.dataTransfer.files[0]); });
+  document.addEventListener('dragover', function(e){ e.preventDefault(); });
+  document.addEventListener('drop', function(e){ e.preventDefault(); });
+
+  out.addEventListener('input', function(){ manualEdit = true; });
+  $('regen').addEventListener('click', function(){ manualEdit = false; render(); });
+
+  function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},1800); }
+  async function copyText(){
+    var text = out.value;
+    if(!text.trim()){ toast('内容为空'); return; }
+    try{
+      await navigator.clipboard.writeText(text);
+      toast('已复制到剪贴板');
+    }catch(e){
+      out.focus(); out.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(err){}
+      toast(ok ? '已复制到剪贴板' : '复制失败，请手动全选复制');
+    }
+  }
+  $('copy').addEventListener('click', copyText);
+  document.addEventListener('keydown', function(e){
+    if((e.ctrlKey||e.metaKey) && e.key === 'Enter'){ e.preventDefault(); copyText(); }
+  });
+
+  render(); // 空白状态：不加载任何上次信息
+})();
+</script>
+</body>
+</html>
